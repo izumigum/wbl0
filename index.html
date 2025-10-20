@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Viewer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffe0f0 50%, #ffd4eb 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .header h1 {
+            color: #d63384;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(214, 51, 132, 0.2);
+        }
+
+        .header p {
+            color: #e685b5;
+            font-size: 1.1em;
+        }
+
+        .search-box {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(214, 51, 132, 0.15);
+            margin-bottom: 30px;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .search-box h2 {
+            color: #d63384;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #ffc0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #d63384;
+            box-shadow: 0 0 0 3px rgba(214, 51, 132, 0.1);
+        }
+
+        .input-group button {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #d63384 0%, #e685b5 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .input-group button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(214, 51, 132, 0.3);
+        }
+
+        .input-group button:active {
+            transform: translateY(0);
+        }
+
+        .loading {
+            text-align: center;
+            color: #d63384;
+            font-size: 1.2em;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c62828;
+            display: none;
+        }
+
+        .order-details {
+            display: none;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(214, 51, 132, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            color: #d63384;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #ffc0e0;
+            padding-bottom: 10px;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 15px;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: #fff5f9;
+            border-radius: 8px;
+        }
+
+        .info-label {
+            color: #d63384;
+            font-weight: bold;
+        }
+
+        .info-value {
+            color: #555;
+        }
+
+        .items-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .item-card {
+            background: #fff5f9;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #d63384;
+        }
+
+        .item-card h4 {
+            color: #d63384;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .item-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .item-info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+        }
+
+        .item-label {
+            color: #e685b5;
+            font-weight: 600;
+        }
+
+        .item-value {
+            color: #555;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #ffc0e0;
+            border-top-color: #d63384;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: linear-gradient(135deg, #d63384 0%, #e685b5 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🌸 Order Viewer 🌸</h1>
+        <p>Search and view order details</p>
+    </div>
+
+    <div class="search-box">
+        <h2>Search Order</h2>
+        <div class="input-group">
+            <input type="text" id="orderUID" placeholder="Enter Order UID (e.g., b563feb7b2b84b6test)">
+            <button id="searchBtn">Search</button>
+        </div>
+    </div>
+
+    <div class="loading" id="loading">Loading order details...</div>
+    <div class="error" id="error"></div>
+
+    <div class="order-details" id="orderDetails">
+        <div class="card">
+            <h3>📦 Order Information</h3>
+            <div class="info-row">
+                <div class="info-label">Order UID:</div>
+                <div class="info-value" id="order_uid"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Track Number:</div>
+                <div class="info-value" id="track_number"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Entry:</div>
+                <div class="info-value" id="entry"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Customer ID:</div>
+                <div class="info-value" id="customer_id"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Delivery Service:</div>
+                <div class="info-value" id="delivery_service"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Date Created:</div>
+                <div class="info-value" id="date_created"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🏠 Delivery Information</h3>
+            <div class="info-row">
+                <div class="info-label">Name:</div>
+                <div class="info-value" id="delivery_name"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Phone:</div>
+                <div class="info-value" id="delivery_phone"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Email:</div>
+                <div class="info-value" id="delivery_email"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Address:</div>
+                <div class="info-value" id="delivery_address"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">City:</div>
+                <div class="info-value" id="delivery_city"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Region:</div>
+                <div class="info-value" id="delivery_region"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">ZIP:</div>
+                <div class="info-value" id="delivery_zip"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>💳 Payment Information</h3>
+            <div class="info-row">
+                <div class="info-label">Transaction:</div>
+                <div class="info-value" id="payment_transaction"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Currency:</div>
+                <div class="info-value" id="payment_currency"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Provider:</div>
+                <div class="info-value" id="payment_provider"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Bank:</div>
+                <div class="info-value" id="payment_bank"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Total Amount:</div>
+                <div class="info-value" id="payment_amount"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Goods Total:</div>
+                <div class="info-value" id="payment_goods_total"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Delivery Cost:</div>
+                <div class="info-value" id="payment_delivery_cost"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Custom Fee:</div>
+                <div class="info-value" id="payment_custom_fee"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Payment Date:</div>
+                <div class="info-value" id="payment_dt"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🛍️ Items</h3>
+            <div class="items-grid" id="itemsContainer"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        $('#searchBtn').click(function() {
+            searchOrder();
+        });
+
+        $('#orderUID').keypress(function(e) {
+            if (e.which === 13) {
+                searchOrder();
+            }
+        });
+
+        function searchOrder() {
+            const orderUID = $('#orderUID').val().trim();
+
+            if (!orderUID) {
+                showError('Please enter an Order UID');
+                return;
+            }
+
+            $('#loading').show();
+            $('#error').hide();
+            $('#orderDetails').hide();
+
+            $.ajax({
+                url: `http://localhost:8080/order/${orderUID}`,
+                method: 'GET',
+                dataType: 'json',
+                success: function(data) {
+                    $('#loading').hide();
+                    displayOrder(data);
+                },
+                error: function(xhr) {
+                    $('#loading').hide();
+                    if (xhr.status === 404) {
+                        showError('Order not found. Please check the Order UID and try again.');
+                    } else {
+                        showError('Error loading order. Please make sure the server is running.');
+                    }
+                }
+            });
+        }
+
+        function displayOrder(order) {
+            // Order information
+            $('#order_uid').text(order.order_uid);
+            $('#track_number').text(order.track_number);
+            $('#entry').text(order.entry);
+            $('#customer_id').text(order.customer_id);
+            $('#delivery_service').text(order.delivery_service);
+            $('#date_created').text(new Date(order.date_created).toLocaleString());
+
+            // Delivery information
+            $('#delivery_name').text(order.delivery.name);
+            $('#delivery_phone').text(order.delivery.phone);
+            $('#delivery_email').text(order.delivery.email);
+            $('#delivery_address').text(order.delivery.address);
+            $('#delivery_city').text(order.delivery.city);
+            $('#delivery_region').text(order.delivery.region);
+            $('#delivery_zip').text(order.delivery.zip);
+
+            // Payment information
+            $('#payment_transaction').text(order.payment.transaction);
+            $('#payment_currency').text(order.payment.currency);
+            $('#payment_provider').text(order.payment.provider);
+            $('#payment_bank').text(order.payment.bank);
+            $('#payment_amount').html(`<span class="badge">${order.payment.amount} ${order.payment.currency}</span>`);
+            $('#payment_goods_total').text(order.payment.goods_total + ' ' + order.payment.currency);
+            $('#payment_delivery_cost').text(order.payment.delivery_cost + ' ' + order.payment.currency);
+            $('#payment_custom_fee').text(order.payment.custom_fee + ' ' + order.payment.currency);
+            $('#payment_dt').text(new Date(order.payment.payment_dt * 1000).toLocaleString());
+
+            // Items
+            const itemsContainer = $('#itemsContainer');
+            itemsContainer.empty();
+
+            order.items.forEach(function(item) {
+                const itemCard = $(`
+                        <div class="item-card">
+                            <h4>${item.brand} - ${item.name}</h4>
+                            <div class="item-info">
+                                <div class="item-info-row">
+                                    <span class="item-label">ID:</span>
+                                    <span class="item-value">${item.chrt_id}</span>
+                                </div>
+                                <div class="item-info-row">
+                                    <span class="item-label">Track:</span>
+                                    <span class="item-value">${item.track_number}</span>
+                                </div>
+                                <div class="item-info-row">
+                                    <span class="item-label">Price:</span>
+                                    <span class="item-value">${item.price} ${order.payment.currency}</span>
+                                </div>
+                                <div class="item-info-row">
+                                    <span class="item-label">Sale:</span>
+                                    <span class="item-value">${item.sale}%</span>
+                                </div>
+                                <div class="item-info-row">
+                                    <span class="item-label">Total:</span>
+                                    <span class="item-value">${item.total_price} ${order.payment.currency}</span>
+                                </div>
+                                <div class="item-info-row">
+                                    <span class="item-label">Size:</span>
+                                    <span class="item-value">${item.size}</span>
+                                </div>
+                                <div class="item-info-row">
+                                    <span class="item-label">NM ID:</span>
+                                    <span class="item-value">${item.nm_id}</span>
+                                </div>
+                                <div class="item-info-row">
+                                    <span class="item-label">Status:</span>
+                                    <span class="item-value">${item.status}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+                itemsContainer.append(itemCard);
+            });
+
+            $('#orderDetails').fadeIn();
+        }
+
+        function showError(message) {
+            $('#error').text(message).fadeIn();
+        }
+    });
+</script>
+</body>
+</html>
